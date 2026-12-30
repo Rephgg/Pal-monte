@@ -1,5 +1,6 @@
 
 const pool = require('../config/db');
+const { conPuntos } = require('../utils/puntos');
 
 const getByUsuario = async (req, res) => {
   try {
@@ -8,13 +9,13 @@ const getByUsuario = async (req, res) => {
     if (!usuario_id) return res.status(400).json({ ok: false, msg: 'usuario_id es requerido' });
 
     const [rows] = await pool.query(
-      `SELECT r.id, r.nombre, r.distancia_km, r.dificultad, r.zona, f.fecha as fecha_favorito
+      `SELECT r.id, r.nombre, r.distancia_km, r.dificultad, r.elevacion, r.zona, f.fecha as fecha_favorito
        FROM favorito f JOIN ruta r ON f.id_ruta = r.id
        WHERE f.id_usuario = ? ORDER BY f.fecha DESC`,
       [usuario_id]
     );
 
-    res.json({ ok: true, data: rows });
+    res.json({ ok: true, data: await conPuntos(rows) });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });
   }

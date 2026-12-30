@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Marca from '../components/Marca';
+import { useAuth } from '../context/AuthContext';
 import { registro } from '../services/auth';
 
 export default function Registro() {
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     nombre: '',
@@ -22,93 +25,39 @@ export default function Registro() {
     setLoading(true);
     try {
       await registro(form);
-      navigate('/login');
+      await login(form.email, form.password);
+      navigate('/');
     } catch (err) {
-      setError(err.response?.data?.msg || 'No se pudo registrar');
+      setError(err.response?.data?.msg || 'No pudimos crear tu cuenta. Inténtalo de nuevo.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <Link to="/" className="logo">Pal' Monte</Link>
-      <form onSubmit={onSubmit} className="auth-form">
+    <div className="entrada">
+      <Marca />
+      <form onSubmit={onSubmit}>
         <h1>Crear cuenta</h1>
-        {error && <p className="error">{error}</p>}
-        <div className="form-group">
-          <label htmlFor="nombre">Nombre</label>
-          <input
-            id="nombre"
-            name="nombre"
-            type="text"
-            value={form.nombre}
-            onChange={onChange}
-            placeholder="Tu nombre"
-            required
-            disabled={loading}
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="email">Correo electrónico</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={onChange}
-            placeholder="tu@email.com"
-            required
-            disabled={loading}
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={onChange}
-            placeholder="••••••••"
-            required
-            minLength={6}
-            disabled={loading}
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="telefono">Teléfono (opcional)</label>
-          <input
-            id="telefono"
-            name="telefono"
-            type="tel"
-            value={form.telefono}
-            onChange={onChange}
-            placeholder="+57 300 000 0000"
-            disabled={loading}
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="nivel">Nivel ciclista</label>
-          <select
-            id="nivel"
-            name="nivel"
-            value={form.nivel}
-            onChange={onChange}
-            disabled={loading}
-          >
+        <label className="campo">Nombre<input name="nombre" autoComplete="name" required disabled={loading} value={form.nombre} onChange={onChange} /></label>
+        <label className="campo">Correo<input name="email" type="email" autoComplete="email" required disabled={loading} value={form.email} onChange={onChange} /></label>
+        <label className="campo">
+          Contraseña
+          <input name="password" type="password" autoComplete="new-password" required minLength={6} disabled={loading} value={form.password} onChange={onChange} />
+          <small>Mínimo 6 letras o números</small>
+        </label>
+        <label className="campo">Teléfono (opcional)<input name="telefono" type="tel" autoComplete="tel" disabled={loading} value={form.telefono} onChange={onChange} /></label>
+        <label className="campo">
+          Nivel
+          <select name="nivel" value={form.nivel} onChange={onChange} disabled={loading}>
             <option value="principiante">Principiante</option>
             <option value="intermedio">Intermedio</option>
             <option value="avanzado">Avanzado</option>
-            <option value="experto">Experto</option>
           </select>
-        </div>
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Registrando...' : 'Registrarme'}
-        </button>
-        <p className="auth-link">
-          ¿Ya tienes cuenta? <Link to="/login">Ingresa</Link>
-        </p>
+        </label>
+        {error && <p className="aviso-error" role="alert">{error}</p>}
+        <button type="submit" className="boton" disabled={loading}>{loading ? 'Creando…' : 'Crear cuenta'}</button>
+        <p>¿Ya tienes cuenta? <Link to="/login" className="enlace">Entrar</Link></p>
       </form>
     </div>
   );

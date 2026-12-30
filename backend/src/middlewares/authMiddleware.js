@@ -18,6 +18,19 @@ const verificarToken = (req, res, next) => {
   }
 };
 
+// Rutas publicas que muestran algo mas si hay sesion iniciada.
+const tokenOpcional = (req, res, next) => {
+  const token = req.headers['authorization']?.split(' ')[1];
+  if (token) {
+    try {
+      req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+      req.usuario = undefined;
+    }
+  }
+  next();
+};
+
 const verificarRol = (...rolesPermitidos) => (req, res, next) => {
   if (!req.usuario) {
     return res.status(401).json({ ok: false, msg: 'Token requerido' });
@@ -60,4 +73,4 @@ const soloDueno = (tabla, param, columna = 'id_usuario') => async (req, res, nex
   }
 };
 
-module.exports = { verificarToken, verificarRol, soloAdmin, soloPropio, soloDueno };
+module.exports = { verificarToken, tokenOpcional, verificarRol, soloAdmin, soloPropio, soloDueno };

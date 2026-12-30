@@ -1,84 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getFavoritos, agregarFavorito, eliminarFavorito } from '../services/favoritos';
+import Fila from '../components/Fila';
+import Volver from '../components/Volver';
+import { nombreCorto, resumenDe } from '../lib/rodadas';
+import { getFavoritos } from '../services/favoritos';
 
 export default function Favoritos() {
   const { user } = useAuth();
-  const [favoritos, setFavoritos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [rutas, setRutas] = useState(null);
+  const [fallo, setFallo] = useState(false);
 
   useEffect(() => {
-    if (!user?.id) return;
-    getFavoritos(user.id)
-      .then((data) => setFavoritos(Array.isArray(data) ? data : []))
-      .catch(() => setError('No se pudieron cargar los favoritos'))
-      .finally(() => setLoading(false));
+    if (user?.id) getFavoritos(user.id).then(setRutas).catch(() => setFallo(true));
   }, [user?.id]);
 
-  const toggleFavorito = async (ruta_id, estaEnFavoritos) => {
-    if (!user?.id) return;
-    try {
-      if (estaEnFavoritos) {
-        await eliminarFavorito(user.id, ruta_id);
-      } else {
-        await agregarFavorito(user.id, ruta_id);
-      }
-      setFavoritos(favoritos.filter((f) => f.id !== ruta_id));
-    } catch (err) {
-      setError(err.response?.data?.msg || 'No se pudo actualizar favoritos');
-    }
-  };
-
-  if (loading) return <div className="loading">Cargando favoritos...</div>;
-
   return (
-    <div className="rutas">
-      <div className="rutas-header">
-        <h1>Mis Favoritos</h1>
-        <Link to="/rutas" className="btn btn-secondary">Explorar rutas</Link>
+    <div className="pagina">
+      <Volver a="/perfil">Perfil</Volver>
+      <div className="titulo-pagina">
+        <h1>Rutas favoritas</h1>
+        <Link to="/rutas" className="enlace">Ver rutas</Link>
       </div>
-
-      {error && <div className="message error">{error}</div>}
-
-      <div className="rutas-grid">
-        {favoritos.length === 0 ? (
-          <p className="empty">No tienes rutas favoritas aún.</p>
-        ) : (
-          favoritos.map((ruta) => (
-            <article key={ruta.id} className="ruta-card">
-              <div className="ruta-card-image">
-                {ruta.imagen ? (
-                  <img src={ruta.imagen} alt={ruta.nombre} onError={(e) => { e.target.style.display = 'none'; }} />
-                ) : (
-                  <span className="ruta-card-placeholder">🚴</span>
-                )}
-              </div>
-              <div className="ruta-card-body">
-                <span className="ruta-badge">{ruta.dificultad}</span>
-                <h3>{ruta.nombre}</h3>
-                <p className="ruta-description">{ruta.descripcion || 'Sin descripción disponible.'}</p>
-                <div className="ruta-meta">
-                  <span>📏 {ruta.distancia_km} km</span>
-                  <span>⏱️ {ruta.tiempo_estimado} h</span>
-                </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                  <button
-                    onClick={() => toggleFavorito(ruta.id, true)}
-                    className="btn btn-ghost"
-                    style={{ color: '#b71c1c' }}
-                  >
-                    Quitar
-                  </button>
-                  <Link to={`/rutas/${ruta.id}`} className="btn btn-primary" style={{ flex: 1 }}>
-                    Ver detalle
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))
-        )}
+      {fallo && <p className="apagado">No pudimos cargar tus favoritas. Revisa tu conexión e inténtalo de nuevo.</p>}
+      {!rutas && !fallo && <p className="apagado" role="status">Cargando…</p>}
+      {rutas?.length === 0 && <p className="apagado">Aún no tienes. Toca el corazón en una ruta para guardarla aquí.</p>}
+      <div className="filas">
+        {rutas?.map((r) => <Fila key={r.id} a={`/rutas/${r.id}`} ruta={r} titulo={nombreCorto(r.nombre)} texto={resumenDe(r)} />)}
       </div>
     </div>
   );

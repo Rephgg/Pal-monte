@@ -1,0 +1,644 @@
+/* Piezas compartidas por todas las pantallas menos Inicio. */
+
+.pagina {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.pagina.angosta,
+.pagina.perfil {
+  max-width: 640px;
+}
+
+.titulo-pagina {
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+.pagina h1 {
+  font-size: 1.875rem;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.pagina h2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.volver {
+  min-height: 48px;
+  margin-left: -5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.bloque {
+  margin-top: 26px;
+}
+
+.opciones {
+  display: flex;
+  gap: 4px;
+  margin: 2px -22px 6px;
+  padding: 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.opciones::-webkit-scrollbar {
+  display: none;
+}
+
+.opciones button {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.opciones button:focus-visible {
+  outline-offset: -3px;
+}
+
+.opciones [aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+/* Listas con la montana de cada ruta */
+.filas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 4px 28px;
+}
+
+.fila {
+  min-height: 92px;
+  margin: 0 -10px;
+  padding: 4px 10px;
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  border-radius: 18px;
+}
+
+.fila:hover {
+  background: var(--surface);
+}
+
+.fila-texto {
+  color: var(--tinta-suave);
+}
+
+.fila-texto strong {
+  display: block;
+  color: var(--tinta);
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.fila b {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--rosa);
+  color: var(--enlace);
+  font-size: 0.9375rem;
+}
+
+/* Detalle de una ruta o una rodada */
+.detalle .maqueta {
+  display: block;
+  height: 290px;
+}
+
+.detalle-texto > p {
+  margin-top: 8px;
+}
+
+.pagina.detalle h1 {
+  font-size: 2.125rem;
+}
+
+.destacado {
+  margin-top: 6px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.detalle-texto > .destacado,
+.pagina > .destacado {
+  margin: 4px 0 14px;
+}
+
+.datos {
+  margin: 14px 0 18px;
+}
+
+.datos div {
+  min-height: 48px;
+  padding: 11px 0;
+  display: grid;
+  grid-template-columns: min(7.5em, 38%) minmax(0, 1fr);
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.datos dt {
+  color: var(--tinta-suave);
+}
+
+.datos dt,
+.datos dd {
+  overflow-wrap: anywhere;
+}
+
+.datos dd {
+  font-weight: 600;
+}
+
+.datos dd::first-letter {
+  text-transform: uppercase;
+}
+
+.detalle-texto > .boton {
+  margin-top: 16px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+
+/* Formularios */
+.campo {
+  margin-bottom: 14px;
+  display: block;
+  font-weight: 600;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  display: block;
+  border: 1.5px solid var(--borde-campo);
+  border-radius: 14px;
+  background: var(--bg);
+  font-weight: 400;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo small {
+  margin-top: 5px;
+  display: block;
+  color: var(--tinta-suave);
+  font-weight: 400;
+}
+
+.tarjeta {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.tarjeta legend,
+.apariencia legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.tiempo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.tiempo legend {
+  grid-column: 1 / -1;
+}
+
+/* Opiniones */
+.promedio strong {
+  font-size: 1.25rem;
+}
+
+.estrellas {
+  margin-bottom: 12px;
+}
+
+.estrellas label {
+  position: relative;
+  width: 52px;
+  height: 48px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--enlace);
+  cursor: pointer;
+}
+
+.estrellas input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.estrellas label:has(:focus-visible) {
+  outline: 3px solid var(--tinta);
+}
+
+.resenas li {
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.resenas p,
+.resenas small {
+  grid-column: 1 / -1;
+}
+
+.resenas small {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.nota {
+  display: inline-flex;
+  color: var(--enlace);
+}
+
+/* Lugares */
+.plano {
+  position: relative;
+  height: min(46dvh, 380px);
+  min-height: 250px;
+  margin: 0 -22px;
+  overflow: hidden;
+  background: var(--suave);
+}
+
+.plano canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plano > small {
+  position: absolute;
+  right: 10px;
+  bottom: 28px;
+  font-size: 0.875rem;
+  text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg);
+}
+
+.pin {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin: -44px 0 0 -24px;
+}
+
+.pin svg {
+  position: absolute;
+  left: 13px;
+  bottom: 4px;
+  width: 22px;
+  height: 28px;
+  fill: var(--surface);
+  stroke: var(--ocobo);
+  stroke-width: 3;
+  transition: transform 0.25s;
+  transform-origin: 50% 100%;
+}
+
+.pin span {
+  position: absolute;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.375;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
+}
+
+.pin[aria-pressed='true'] {
+  z-index: 2;
+}
+
+.pin[aria-pressed='true'] svg {
+  fill: var(--ocobo);
+  transform: scale(1.4);
+}
+
+.pin[aria-pressed='true'] span {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.yo {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #2f6db5;
+}
+
+.lugar {
+  position: relative;
+  margin: -22px -22px -32px;
+  padding: 20px 22px 24px;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+}
+
+.lugar h2 {
+  font-size: 1.5rem;
+}
+
+.cerrado {
+  color: var(--error);
+}
+
+.par {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.par .boton {
+  padding: 0 10px;
+}
+
+.otros {
+  margin-top: 6px;
+}
+
+.otros button {
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.otros strong,
+.otros span {
+  display: block;
+}
+
+.otros span {
+  color: var(--tinta-suave);
+}
+
+.otros span b {
+  font-weight: 600;
+}
+
+/* Perfil */
+.repisa {
+  margin: 16px -8px 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 14px 8px;
+}
+
+.repisa a {
+  padding-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 18px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.repisa a:hover {
+  background: var(--surface);
+}
+
+.repisa span {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.menu-perfil {
+  padding: 2px 18px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.menu-perfil > a,
+.menu-perfil summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-perfil > * + * {
+  border-top: 1px solid var(--border);
+}
+
+.menu-perfil > a span {
+  color: var(--tinta-suave);
+}
+
+.menu-perfil summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-perfil summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  border: solid var(--tinta-suave);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.menu-perfil [open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.menu-perfil form {
+  padding: 6px 0 18px;
+}
+
+.menu-perfil .boton {
+  margin-top: 14px;
+}
+
+.apariencia {
+  margin: 24px 0;
+}
+
+.apariencia div {
+  padding: 4px;
+  display: flex;
+  border-radius: 18px;
+  background: var(--suave);
+}
+
+.apariencia label {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--tinta-suave);
+  font-size: min(1.0625rem, 4.7vw);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.apariencia input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.apariencia label:has(:checked) {
+  background: var(--surface);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.apariencia label:has(:focus-visible) {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+/* Entrar y crear cuenta */
+.entrada {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px 22px 40px;
+}
+
+.entrada .marca {
+  margin-bottom: 18px;
+}
+
+.entrada h1 {
+  margin-bottom: 18px;
+  font-size: 1.875rem;
+}
+
+.entrada .boton {
+  margin: 6px 0 10px;
+}
+
+@media (min-width: 800px) {
+  .pagina h1 {
+    font-size: 2.75rem;
+  }
+
+  .titulo-pagina {
+    min-height: 60px;
+    margin-bottom: 8px;
+  }
+
+  .opciones {
+    margin-inline: -4px;
+    padding: 0;
+  }
+
+  .pagina.detalle {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 4vw;
+  }
+
+  .pagina.detalle h1 {
+    margin-top: 48px;
+    font-size: 3.25rem;
+  }
+
+  .detalle-montana {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+
+  .detalle .maqueta {
+    width: 100%;
+    height: min(66vh, 600px);
+    max-height: none;
+    margin: 0;
+  }
+
+  .lugares {
+    display: grid;
+    grid-template-columns: minmax(330px, 4fr) 7fr;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 28px;
+  }
+
+  .lugares > * {
+    grid-column: 1;
+  }
+
+  .lugares .opciones button {
+    padding: 0 12px;
+  }
+
+  .plano {
+    grid-area: 1 / 2 / span 5;
+    height: min(100dvh - 130px, 760px);
+    min-height: 480px;
+    margin: 0;
+    border-radius: 24px;
+  }
+
+  .plano > small {
+    bottom: 10px;
+  }
+
+  .lugar {
+    margin: 8px 0 0;
+    align-self: start;
+    border-radius: 24px;
+  }
+
+  .entrada {
+    padding-top: 8vh;
+  }
+}

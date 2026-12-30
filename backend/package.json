@@ -4,8 +4,12 @@
   "description": "API REST Pal' Monte en Node.js (Express + MySQL)",
   "main": "index.js",
   "scripts": {
+    "prestart": "npm run migrar",
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js"
+    "predev": "npm run migrar",
+    "dev": "nodemon src/index.js",
+    "migrar": "node scripts/migrar.js",
+    "datos-demo": "node scripts/datosDemo.js"
   },
   "keywords": [],
   "author": "",

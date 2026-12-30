@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Marca from '../components/Marca';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -17,52 +18,24 @@ export default function Login() {
     setLoading(true);
     try {
       await login(form.email, form.password);
-      navigate('/dashboard');
+      navigate('/');
     } catch (err) {
-      setError(err.response?.data?.msg || 'No se pudo iniciar sesión');
+      setError(err.response?.data?.msg || 'No pudimos entrar. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <Link to="/" className="logo">Pal' Monte</Link>
-      <form onSubmit={onSubmit} className="auth-form">
-        <h1>Iniciar sesión</h1>
-        {error && <p className="error">{error}</p>}
-        <div className="form-group">
-          <label htmlFor="email">Correo electrónico</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={onChange}
-            placeholder="tu@email.com"
-            required
-            disabled={loading}
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={onChange}
-            placeholder="••••••••"
-            required
-            disabled={loading}
-          />
-        </div>
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Entrando...' : 'Ingresar'}
-        </button>
-        <p className="auth-link">
-          ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
-        </p>
+    <div className="entrada">
+      <Marca />
+      <form onSubmit={onSubmit}>
+        <h1>Entrar</h1>
+        <label className="campo">Correo<input name="email" type="email" autoComplete="email" required disabled={loading} value={form.email} onChange={onChange} /></label>
+        <label className="campo">Contraseña<input name="password" type="password" autoComplete="current-password" required disabled={loading} value={form.password} onChange={onChange} /></label>
+        {error && <p className="aviso-error" role="alert">{error}</p>}
+        <button type="submit" className="boton" disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</button>
+        <p>¿No tienes cuenta? <Link to="/registro" className="enlace">Crear una</Link></p>
       </form>
     </div>
   );

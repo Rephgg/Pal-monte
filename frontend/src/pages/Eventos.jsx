@@ -1,59 +1,61 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import Fila from '../components/Fila';
+import { diaLargo, hora, kilometros, porDia, tituloDe } from '../lib/rodadas';
 import { getEventos } from '../services/eventos';
 
+const etiquetaDe = (r) => (r.inscrito ? 'Vas' : r.cupo_actual >= r.cupo_max ? 'Lleno' : '');
+
 export default function Eventos() {
-  const { user } = useAuth();
-  const [eventos, setEventos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [rodadas, setRodadas] = useState(null);
+  const [fallo, setFallo] = useState(false);
+
+  const cargar = useCallback(
+    () =>
+      getEventos()
+        .then((datos) => {
+          setRodadas(datos);
+          setFallo(false);
+        })
+        .catch(() => setFallo(true)),
+    []
+  );
 
   useEffect(() => {
-    getEventos()
-      .then((data) => setEventos(Array.isArray(data) ? data : []))
-      .catch(() => setError('No se pudieron cargar los eventos'))
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <div className="loading">Cargando eventos...</div>;
+    cargar();
+  }, [cargar]);
 
   return (
-    <div className="eventos">
-      <div className="eventos-header">
-        <h1>Eventos</h1>
-        <Link to="/perfil" className="btn btn-ghost">
-          {user?.nombre ? `Hola, ${user.nombre}` : 'Perfil'}
-        </Link>
+    <div className="pagina" aria-busy={!rodadas && !fallo}>
+      <div className="titulo-pagina">
+        <h1>Rodadas</h1>
+        <Link to="/rutas" className="enlace">Ver rutas</Link>
       </div>
-
-      {error && <div className="message error">{error}</div>}
-
-      <div className="eventos-grid">
-        {eventos.length === 0 ? (
-          <p className="empty">No hay eventos próximos programados.</p>
-        ) : (
-          eventos.map((evento) => (
-            <article key={evento.id} className="evento-card">
-              <div className="evento-card-body">
-                <span className="evento-fecha">
-                  {evento.fecha ? new Date(evento.fecha).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}
-                </span>
-                <h3>{evento.titulo}</h3>
-                <p className="evento-descripcion">{evento.descripcion || 'Sin descripción disponible.'}</p>
-                <div className="evento-meta">
-                  <span>📍 {evento.lugar || '-'}</span>
-                  <span>🕒 {evento.hora_inicio || '-'}</span>
-                  <span>👥 {evento.cupo_actual}/{evento.cupo_max}</span>
-                </div>
-                <Link to={`/eventos/${evento.id}`} className="btn btn-primary" style={{ width: '100%', marginTop: 10 }}>
-                  Ver detalle
-                </Link>
-              </div>
-            </article>
-          ))
-        )}
-      </div>
+      {fallo && (
+        <>
+          <p className="apagado">No pudimos cargar las rodadas. Revisa tu conexión e inténtalo de nuevo.</p>
+          <button type="button" className="boton corto" onClick={cargar}>Reintentar</button>
+        </>
+      )}
+      {!rodadas && !fallo && <p className="apagado" role="status">Cargando rodadas…</p>}
+      {!fallo && rodadas?.length === 0 && <p className="apagado">Aún no hay rodadas programadas.</p>}
+      {!fallo && rodadas && porDia(rodadas).map(({ dia, salidas }) => (
+        <section key={dia} className="bloque">
+          <h2>{diaLargo(dia)}</h2>
+          <div className="filas">
+            {salidas.map((r) => (
+              <Fila
+                key={r.id}
+                a={`/eventos/${r.id}`}
+                ruta={r.ruta}
+                titulo={tituloDe(r)}
+                texto={`${hora(r.hora_inicio)}${r.ruta ? `, ${kilometros(r.ruta.distancia_km)} km` : ''}`}
+                etiqueta={etiquetaDe(r)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

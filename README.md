@@ -60,6 +60,15 @@ npm run dev
 Antes, copia `backend/.env.example` y `frontend/.env.example` con el nombre `.env` en su
 misma carpeta, y cambia `JWT_SECRET` por una clave propia.
 
+## Comandos útiles
+
+Se ejecutan dentro de `backend/`:
+
+| Comando | Qué hace |
+|---|---|
+| `npm run migrar` | Actualiza la estructura de la base de datos sin borrar información. Se ejecuta solo al iniciar. |
+| `npm run datos-demo` | Pone las rodadas de ejemplo en los próximos días, con varias salidas el mismo día. |
+
 ## Usuarios de prueba
 
 La contraseña de todos es `123456`. Son solo para desarrollo.
@@ -80,10 +89,13 @@ backend/
   src/controllers/   Lógica de cada módulo
   src/models/        Consultas a la base de datos
   src/middlewares/   Sesión, permisos y errores
+  scripts/           Actualización de la base de datos
   pruebas.http       Peticiones de ejemplo (extensión REST Client)
 frontend/
   src/pages/         Pantallas
   src/components/    Piezas compartidas
+  src/estilos/       Colores, letras y diseño
+  src/lib/           Maquetas de las montañas, modo oscuro y textos
   src/services/      Llamadas a la API
   src/context/       Sesión del usuario
 database/            Scripts de la base de datos

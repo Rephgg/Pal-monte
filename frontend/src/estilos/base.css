@@ -1,0 +1,166 @@
+/* Identidad de Pal' Monte: letras, colores y botones. */
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('../assets/fuentes/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --ocobo: #b3265f;
+  --tinta: #1c2b25;
+  --tinta-suave: #4b5d55;
+
+  --bg: #e4ece6;
+  --surface: #f8faf7;
+  --border: #cbd8cf;
+  --borde-campo: #7f9287;
+  --error: #a81428;
+  --success: #1f6b4f;
+  --enlace: #a3245a;
+  --suave: #d6e1d9;
+  --rosa: #f6e0e9;
+  --ok-suave: #d3e7da;
+  --error-suave: #f9dfe0;
+}
+
+/* Modo oscuro */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --ocobo: #c4376f;
+  --tinta: #eef5f0;
+  --tinta-suave: #b4c6bc;
+  --bg: #16211d;
+  --surface: #1f2d28;
+  --border: #36493f;
+  --borde-campo: #7c9186;
+  --error: #ff9aa5;
+  --success: #7fd3b0;
+  --enlace: #ff9dc0;
+  --suave: #2b3c35;
+  --rosa: #4a2235;
+  --ok-suave: #17402f;
+  --error-suave: #521b26;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: var(--ocobo);
+  color: #ffffff;
+}
+
+a:focus-visible,
+summary:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Solo para lectores de pantalla */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Boton principal */
+.boton {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--ocobo);
+  color: #ffffff;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.3s, transform 0.12s;
+}
+
+.boton:hover {
+  text-decoration: none;
+}
+
+button.boton:active {
+  transform: scale(0.985);
+}
+
+.boton:disabled {
+  background: var(--suave);
+  color: var(--tinta-suave);
+  cursor: default;
+}
+
+.boton.claro {
+  background: var(--suave);
+  color: var(--tinta);
+}
+
+.boton.corto {
+  width: auto;
+  margin-top: 14px;
+}
+
+.boton.va {
+  background: var(--rosa);
+  color: var(--enlace);
+}
+
+/* Cambio de modo: el tema nuevo se abre en circulo desde el boton. */
+.cambiando-tema::view-transition-old(root),
+.cambiando-tema::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.cambiando-tema *, .cambiando-tema *::before, .cambiando-tema *::after {
+  transition: none !important;
+}
+
+/* Accion secundaria en texto */
+.enlace {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--enlace);
+  font-weight: 600;
+}
+
+.apagado {
+  color: var(--tinta-suave);
+}
+
+.aviso-error,
+.aviso-bien {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--error-suave);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.aviso-bien {
+  background: var(--ok-suave);
+  color: var(--success);
+}

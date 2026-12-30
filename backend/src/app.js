@@ -10,9 +10,14 @@ const { errorHandler, notFound } = require('./middlewares/errorMiddleware');
 const app = express();
 app.set('trust proxy', 1);
 
-const allowedOrigin = process.env.FRONTEND_URL;
+// Direcciones de la web que pueden usar la API. FRONTEND_URL acepta varias,
+// separadas por comas. En desarrollo tambien vale cualquier puerto local.
+const origenes = (process.env.FRONTEND_URL || '').split(',').map((o) => o.trim()).filter(Boolean);
+if (process.env.NODE_ENV !== 'production') {
+  origenes.push(/^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
+}
 app.use(cors({
-  origin: allowedOrigin,
+  origin: origenes,
   credentials: true
 }));
 
