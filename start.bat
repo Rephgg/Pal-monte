@@ -1,44 +1,63 @@
 @echo off
 chcp 65001 >nul
-title Pal' Monte - Inicio de la aplicacion
+title Pal' Monte - Inicio
+setlocal
+cd /d "%~dp0"
 
 echo ============================================
-echo   Pal' Monte - App de Ciclistas
-echo   GA8-220501096-AA1-EV01
+echo   Pal' Monte - Comunidad ciclista de Ibague
 echo ============================================
 echo.
 
-REM [1/3] Iniciar servicio de MySQL si no esta activo
-echo [1/3] Verificando el servicio de MySQL...
-sc query MySQL >nul 2>&1
-if %errorlevel%==0 (
-    sc query MySQL | find "RUNNING" >nul 2>&1
-    if errorlevel 1 (
-        echo       Iniciando servicio MySQL...
-        net start MySQL >nul 2>&1
-    ) else (
-        echo       MySQL ya esta corriendo.
-    )
-) else (
-    echo       [!] Servicio MySQL no encontrado. Asegurate de que MySQL este instalado.
+echo [1/4] Verificando Node.js...
+where node >nul 2>&1
+if errorlevel 1 (
+    echo   [X] Node.js no esta instalado. Descargalo de https://nodejs.org
+    goto :fin
 )
 
-REM [2/3] Levantar la API
-echo [2/3] Levantando la API en http://127.0.0.1:8000 ...
-cd /d "%~dp0Backend-Js"
+echo [2/4] Verificando MySQL en el puerto 3306...
+powershell -NoProfile -Command "try { (New-Object Net.Sockets.TcpClient).Connect('127.0.0.1', 3306) } catch { exit 1 }" >nul 2>&1
+if errorlevel 1 (
+    echo   [X] MySQL no esta encendido.
+    echo       Inicia el servicio de MySQL, o MySQL desde el panel de XAMPP,
+    echo       y vuelve a ejecutar este archivo.
+    goto :fin
+)
 
-set "PYEXE=venv\Scripts\python.exe"
-if not exist "%PYEXE%" set "PYEXE=python"
+echo [3/4] Preparando el proyecto...
+if not exist "backend\.env" call :crear_env
+if not exist "frontend\.env" copy "frontend\.env.example" "frontend\.env" >nul
+if not exist "backend\node_modules" (
+    echo   Instalando dependencias del backend...
+    call npm --prefix backend install
+    if errorlevel 1 goto :error_npm
+)
+if not exist "frontend\node_modules" (
+    echo   Instalando dependencias del frontend...
+    call npm --prefix frontend install
+    if errorlevel 1 goto :error_npm
+)
 
-start "PalMonte API" cmd /k "%PYEXE% -m uvicorn main:app --host 127.0.0.1 --port 8000"
-
-REM [3/3] Abrir la portada
-echo [3/3] Abriendo la aplicacion en el navegador...
-timeout /t 4 /nobreak >nul
-start "" "%~dp0main\palmonte.html"
+echo [4/4] Abriendo la aplicacion...
+start "Pal' Monte - API" /d "%~dp0backend" cmd /k npm run dev
+start "Pal' Monte - Web" /d "%~dp0frontend" cmd /k npm run dev -- --open
 
 echo.
-echo Aplicacion iniciada. Si la pagina no carga datos, espera unos segundos y recargala.
-echo Para detener la API, cierra la ventana "PalMonte API".
+echo   Web: http://localhost:5173
+echo   API: http://localhost:3000/api/health
+echo.
+echo   Para detenerla, cierra las dos ventanas que se abrieron.
+goto :fin
+
+:crear_env
+node -e "const f=require('fs'),c=require('crypto');f.writeFileSync('backend/.env',f.readFileSync('backend/.env.example','utf8').replace(/^JWT_SECRET=.*$/m,'JWT_SECRET='+c.randomBytes(48).toString('hex')))"
+echo   Se creo backend\.env. Si tu MySQL tiene clave, escribela en DB_PASSWORD.
+exit /b
+
+:error_npm
+echo   [X] No se pudieron instalar las dependencias. Revisa tu conexion a internet.
+
+:fin
 echo.
 pause
