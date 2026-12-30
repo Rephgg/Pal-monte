@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const pool = require('../config/db');
 
 const verificarToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -13,7 +14,7 @@ const verificarToken = (req, res, next) => {
     req.usuario = decoded; 
     next();                 
   } catch (err) {
-    return res.status(403).json({ ok: false, msg: 'Token invalido o expirado' });
+    return res.status(401).json({ ok: false, msg: 'Token invalido o expirado' });
   }
 };
 
@@ -31,4 +32,32 @@ const verificarRol = (...rolesPermitidos) => (req, res, next) => {
 
 const soloAdmin = [verificarToken, verificarRol('administrador')];
 
-module.exports = { verificarToken, verificarRol, soloAdmin };
+const esAdmin = (usuario) => usuario.rol === 'administrador';
+const mismoId = (a, b) => a != null && b != null && String(a) === String(b);
+const sinPermiso = (res) =>
+  res.status(403).json({ ok: false, msg: 'No tienes permisos sobre este recurso' });
+
+// El id de usuario que llega en la peticion debe ser el del token.
+// origen: 'params', 'query' o 'body'. Si falta, responde el controlador (400).
+const soloPropio = (origen, campo) => (req, res, next) => {
+  const id = req[origen]?.[campo];
+  if (id === undefined || id === null || id === '') return next();
+  if (esAdmin(req.usuario) || mismoId(id, req.usuario.id)) return next();
+  return sinPermiso(res);
+};
+
+// El registro indicado en la URL debe pertenecer al usuario del token.
+// tabla y columna son valores fijos del codigo, nunca datos de la peticion.
+const soloDueno = (tabla, param, columna = 'id_usuario') => async (req, res, next) => {
+  try {
+    if (esAdmin(req.usuario)) return next();
+    const [rows] = await pool.query('SELECT ?? AS dueno FROM ?? WHERE id = ?', [columna, tabla, req.params[param]]);
+    if (rows.length === 0) return res.status(404).json({ ok: false, msg: 'Recurso no encontrado' });
+    if (mismoId(rows[0].dueno, req.usuario.id)) return next();
+    return sinPermiso(res);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { verificarToken, verificarRol, soloAdmin, soloPropio, soloDueno };

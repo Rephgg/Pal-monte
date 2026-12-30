@@ -1,17 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/eventos.controller');
-const { verificarToken, verificarRol, soloAdmin } = require('../middlewares/authMiddleware');
+const { verificarToken, verificarRol, soloAdmin, soloPropio, soloDueno } = require('../middlewares/authMiddleware');
 
 router.get('/eventos', ctrl.getAll);                       
 router.get('/eventos/:evento_id', ctrl.getById);           
 
-router.post('/eventos', verificarToken, verificarRol('organizador', 'administrador'), ctrl.create); 
-router.post('/eventos/:evento_id/inscribir', verificarToken, ctrl.inscribir);  
-router.delete('/eventos/:evento_id/cancelar-inscripcion', verificarToken, ctrl.cancelarInscripcion); 
-router.put('/eventos/:evento_id/cancelar', verificarToken, verificarRol('organizador', 'administrador'), ctrl.cancelarEvento); 
-router.put('/eventos/:evento_id/confirmar', verificarToken, ctrl.confirmar);     
-router.put('/eventos/:evento_id/asistio', verificarToken, ctrl.asistio);          
+router.post('/eventos', verificarToken, verificarRol('organizador', 'administrador'), soloPropio('query', 'organizador_id'), ctrl.create); 
+router.post('/eventos/:evento_id/inscribir', verificarToken, soloPropio('body', 'usuario_id'), ctrl.inscribir);  
+router.delete('/eventos/:evento_id/cancelar-inscripcion', verificarToken, soloPropio('body', 'usuario_id'), ctrl.cancelarInscripcion); 
+router.put('/eventos/:evento_id/cancelar', verificarToken, verificarRol('organizador', 'administrador'), soloDueno('evento', 'evento_id', 'id_organizador'), ctrl.cancelarEvento); 
+router.put('/eventos/:evento_id/confirmar', verificarToken, soloPropio('body', 'usuario_id'), ctrl.confirmar);     
+router.put('/eventos/:evento_id/asistio', verificarToken, verificarRol('organizador', 'administrador'), soloDueno('evento', 'evento_id', 'id_organizador'), ctrl.asistio);          
 
 router.get('/admin/eventos', ...soloAdmin, ctrl.getAllAdmin);            
 router.put('/admin/eventos/:evento_id', ...soloAdmin, ctrl.update);      
