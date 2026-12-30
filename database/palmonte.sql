@@ -205,7 +205,7 @@ PRIMARY KEY (`id`),
   CONSTRAINT `fk_resena_ruta` FOREIGN KEY (`id_ruta`) REFERENCES `ruta` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_resena_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chk_resena_calificacion` CHECK ((`calificacion` between 1 and 5)),
-  CONSTRAINT `chk_resena_tipo` CHECK ((((`id_ruta` is not null) and (`id_comercio` is null)) or ((`id_ruta` is null) and (`id_comercio` is not null)))
+  CONSTRAINT `chk_resena_tipo` CHECK (((`id_ruta` is not null) and (`id_comercio` is null)) or ((`id_ruta` is null) and (`id_comercio` is not null)))
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -487,7 +487,7 @@ CREATE TABLE `comentario` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 LOCK TABLES `comentario` WRITE;
-INSERT INTO `comentario` VALUES (1,1,3,'Te acompaño la próxima, me encanta esa ruta!'),(2,1,2,'Excelente trabajo, sigue así!'),(3,2,1,'Yo quiero, vamos que se puede!');
+INSERT INTO `comentario` (`id`,`id_publicacion`,`id_usuario`,`texto`) VALUES (1,1,3,'Te acompaño la próxima, me encanta esa ruta!'),(2,1,2,'Excelente trabajo, sigue así!'),(3,2,1,'Yo quiero, vamos que se puede!');
 UNLOCK TABLES;
 
 --
@@ -528,7 +528,7 @@ CREATE TABLE `notificacion` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 LOCK TABLES `notificacion` WRITE;
-INSERT INTO `notificacion` VALUES (1,1,'seguidor','Mariana López ahora te sigue',2,'2026-08-10 15:51:00',0),(2,1,'me_gusta','Andrés Ramírez dio me gusta a tu publicación',1,'2026-08-09 10:20:00',0),(3,3,'comentario','Nuevo comentario en tu publicación: Yo quiero, vamos que se puede!',1,'2026-08-09 11:20:00',0),(4,1,'evento','Te inscribiste en la Rodada dominical',1,'2026-08-10 15:00:00',1);
+INSERT INTO `notificacion` (`id`,`id_usuario`,`tipo`,`texto`,`id_referencia`,`fecha`,`leida`) VALUES (1,1,'seguidor','Mariana López ahora te sigue',2,'2026-08-10 15:51:00',0),(2,1,'me_gusta','Andrés Ramírez dio me gusta a tu publicación',1,'2026-08-09 10:20:00',0),(3,3,'comentario','Nuevo comentario en tu publicación: Yo quiero, vamos que se puede!',1,'2026-08-09 11:20:00',0),(4,1,'evento','Te inscribiste en la Rodada dominical',1,'2026-08-10 15:00:00',1);
 UNLOCK TABLES;
 
 --
@@ -653,3 +653,9 @@ INSERT INTO `horario_comercio` VALUES (1,1,1,'08:00:00','18:00:00',0),(2,1,2,'08
 UNLOCK TABLES;
 
 SET FOREIGN_KEY_CHECKS=1;
+
+-- Eventos de ejemplo siempre en el futuro, uno por semana desde la importacion
+UPDATE `evento` SET `fecha` = DATE_ADD(CURDATE(), INTERVAL `id` * 7 DAY);
+
+-- Clave 123456 para todos los usuarios de ejemplo
+UPDATE `usuario` SET `password` = '$2b$10$U/WpnukZJXxuCTyADhrSneG75LqIEoDJ6M/ZOp54VQ0BEWC01q2eu';

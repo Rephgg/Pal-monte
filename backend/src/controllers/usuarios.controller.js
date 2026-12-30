@@ -153,7 +153,7 @@ const updatePassword = async (req, res) => {
     }
 
     if (!bcrypt.compareSync(password_actual, rows[0].password)) {
-      return res.status(401).json({ ok: false, msg: 'Contraseña actual incorrecta' });
+      return res.status(400).json({ ok: false, msg: 'Contraseña actual incorrecta' });
     }
 
     const hash = bcrypt.hashSync(password_nueva, 10);

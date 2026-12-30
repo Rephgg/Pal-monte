@@ -28,7 +28,7 @@ export default function Dashboard() {
       <header className="dashboard-header">
         <div className="user-info">
           <div className="avatar">
-            {user?.foto ? (
+            {user?.foto && user.foto !== 'default_avatar.png' ? (
               <img src={user.foto} alt={user.nombre} />
             ) : (
               user?.nombre?.charAt(0).toUpperCase() || 'U'

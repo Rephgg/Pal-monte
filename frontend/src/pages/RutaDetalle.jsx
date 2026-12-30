@@ -51,19 +51,17 @@ export default function RutaDetalle() {
     };
   }, [ruta_id, user]);
 
-  const cargarFavoritos = async () => {
-    if (!user?.id) return;
-    try {
-      const favs = await getFavoritos(user.id);
-      if (!mounted) return;
-      setEsFavorito(Array.isArray(favs) && favs.some((f) => f.id == ruta_id));
-    } catch {
-      
-    }
-  };
-
   useEffect(() => {
-    if (user?.id) cargarFavoritos();
+    if (!user?.id) return;
+    let mounted = true;
+    getFavoritos(user.id)
+      .then((favs) => {
+        if (mounted) setEsFavorito(Array.isArray(favs) && favs.some((f) => String(f.id) === ruta_id));
+      })
+      .catch((err) => console.error('Error cargando favoritos:', err));
+    return () => {
+      mounted = false;
+    };
   }, [user?.id, ruta_id]);
 
   const toggleFavorito = async () => {
