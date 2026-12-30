@@ -1,13 +1,51 @@
 
 const pool = require('../config/db');
+const { conPuntos } = require('../utils/puntos');
 
+// Agrupa filas por una columna: { valor: [filas] }
+const COLUMNAS = `e.id, e.titulo, e.descripcion, e.fecha, DATE_FORMAT(e.fecha, '%Y-%m-%d') AS dia,
+              e.hora_inicio, e.lugar, e.cupo_max, e.cupo_actual, e.cancelado, e.id_ruta,
+              r.nombre AS ruta_nombre, r.distancia_km, r.dificultad, r.elevacion`;
+
+/** Pasa los datos de la ruta a un objeto aparte, con sus puntos. */
+const conRuta = async (eventos) => {
+  const rutas = await conPuntos(
+    eventos.filter((e) => e.id_ruta).map((e) => ({
+      id: e.id_ruta,
+      nombre: e.ruta_nombre,
+      distancia_km: Number(e.distancia_km),
+      dificultad: e.dificultad,
+      elevacion: e.elevacion,
+    }))
+  );
+  const porId = new Map(rutas.map((r) => [r.id, r]));
+  return eventos.map(({ id_ruta, ruta_nombre, distancia_km, dificultad, elevacion, ...evento }) => ({
+    ...evento,
+    ruta: porId.get(id_ruta) || null,
+  }));
+};
+
+// Proximas rodadas, con su ruta, el perfil de altura y si la persona ya esta inscrita.
 const getAll = async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT id, titulo, descripcion, fecha, hora_inicio, lugar, cupo_max, cupo_actual, cancelado
-       FROM evento WHERE fecha >= CURDATE() AND cancelado = 0 ORDER BY fecha ASC`
+    const [eventos] = await pool.query(
+      `SELECT ${COLUMNAS}
+       FROM evento e LEFT JOIN ruta r ON r.id = e.id_ruta
+       WHERE e.fecha >= CURDATE() AND e.cancelado = 0
+       ORDER BY e.fecha ASC, e.hora_inicio ASC`
     );
-    res.json({ ok: true, data: rows });
+    if (eventos.length === 0) return res.json({ ok: true, data: [] });
+
+    const [inscripciones] = req.usuario
+      ? await pool.query('SELECT id_evento FROM asistencia_evento WHERE id_usuario = ? AND id_evento IN (?)', [
+          req.usuario.id,
+          eventos.map((e) => e.id),
+        ])
+      : [[]];
+    const inscrito = new Set(inscripciones.map((i) => i.id_evento));
+
+    const data = (await conRuta(eventos)).map((e) => ({ ...e, inscrito: inscrito.has(e.id) }));
+    res.json({ ok: true, data });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });
   }
@@ -18,9 +56,10 @@ const getById = async (req, res) => {
     const { evento_id } = req.params;
 
     const [rows] = await pool.query(
-      `SELECT e.id, e.titulo, e.descripcion, e.fecha, e.hora_inicio, e.lugar,
-              e.cupo_max, e.cupo_actual, e.cancelado, u.nombre as organizador
-       FROM evento e LEFT JOIN usuario u ON e.id_organizador = u.id
+      `SELECT ${COLUMNAS}, u.nombre AS organizador
+       FROM evento e
+       LEFT JOIN ruta r ON r.id = e.id_ruta
+       LEFT JOIN usuario u ON e.id_organizador = u.id
        WHERE e.id = ?`,
       [evento_id]
     );
@@ -35,7 +74,16 @@ const getById = async (req, res) => {
       [evento_id]
     );
 
-    res.json({ ok: true, data: { ...rows[0], asistentes } });
+    // Los nombres de quienes van solo los ve quien tiene cuenta.
+    const [evento] = await conRuta(rows);
+    res.json({
+      ok: true,
+      data: {
+        ...evento,
+        inscrito: asistentes.some((a) => a.id === req.usuario?.id),
+        asistentes: req.usuario ? asistentes : [],
+      },
+    });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });
   }

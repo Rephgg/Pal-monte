@@ -1,5 +1,6 @@
 
 const pool = require('../config/db');
+const { conPuntos } = require('../utils/puntos');
 
 const COLUMNS = `id, nombre, descripcion, distancia_km, dificultad, tipo_bici,
                  tiempo_estimado, coordenadas, zona, elevacion, superficie, imagen`;
@@ -18,7 +19,7 @@ const getAll = async (req, res) => {
       [rows] = await pool.query(`SELECT ${COLUMNS} FROM ruta ORDER BY distancia_km`);
     }
 
-    res.json({ ok: true, data: rows });
+    res.json({ ok: true, data: await conPuntos(rows) });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });
   }
@@ -42,9 +43,10 @@ const getById = async (req, res) => {
 
     const [prom] = await pool.query('SELECT AVG(calificacion) as promedio FROM resena WHERE id_ruta = ?', [ruta_id]);
 
+    const [ruta] = await conPuntos(rows);
     res.json({
       ok: true,
-      data: { ...rows[0], resenas, promedio_calificacion: prom[0].promedio || 0 },
+      data: { ...ruta, resenas, promedio_calificacion: prom[0].promedio || 0 },
     });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });

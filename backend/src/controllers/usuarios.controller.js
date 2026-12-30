@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
+const { conPuntos } = require('../utils/puntos');
 
 const firmarToken = (usuario) =>
   jwt.sign(
@@ -102,13 +103,13 @@ const getPerfil = async (req, res) => {
     );
 
     const [historial] = await pool.query(
-      `SELECT r.id, r.nombre, r.distancia_km, rr.fecha, rr.tiempo_real
+      `SELECT r.id, r.nombre, r.distancia_km, r.dificultad, r.elevacion, rr.fecha, rr.tiempo_real
        FROM ruta_realizada rr JOIN ruta r ON rr.id_ruta = r.id
        WHERE rr.id_usuario = ? ORDER BY rr.fecha DESC`,
       [usuario_id]
     );
 
-    res.json({ ok: true, data: { ...perfil[0], favoritos, historial } });
+    res.json({ ok: true, data: { ...perfil[0], favoritos, historial: await conPuntos(historial) } });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });
   }

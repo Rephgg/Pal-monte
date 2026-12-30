@@ -3,6 +3,26 @@ const pool = require('../config/db');
 
 const COLUMNS = `id, nombre, tipo, direccion, coordenadas, telefono, horario, foto, calificacion`;
 
+/** Agrega a cada comercio su ubicacion ({ lat, lng }) y su horario por dia (1 = lunes). */
+const conHorarios = async (comercios) => {
+  if (comercios.length === 0) return comercios;
+  const [filas] = await pool.query(
+    `SELECT id_comercio, dia_semana AS dia, hora_apertura AS abre, hora_cierre AS cierra, cerrado
+     FROM horario_comercio WHERE id_comercio IN (?) ORDER BY dia_semana, hora_apertura`,
+    [comercios.map((c) => c.id)]
+  );
+  return comercios.map((c) => {
+    const [lat, lng] = (c.coordenadas || '').split(',').map(Number);
+    return {
+      ...c,
+      ubicacion: lat && lng ? { lat, lng } : null,
+      horarios: filas
+        .filter((h) => h.id_comercio === c.id && !h.cerrado && h.abre && h.cierra)
+        .map(({ dia, abre, cierra }) => ({ dia, abre, cierra })),
+    };
+  });
+};
+
 const getAll = async (req, res) => {
   try {
     const { tipo } = req.query;
@@ -14,7 +34,7 @@ const getAll = async (req, res) => {
       [rows] = await pool.query(`SELECT ${COLUMNS} FROM comercio ORDER BY nombre`);
     }
 
-    res.json({ ok: true, data: rows });
+    res.json({ ok: true, data: await conHorarios(rows) });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });
   }
@@ -38,9 +58,10 @@ const getById = async (req, res) => {
 
     const [prom] = await pool.query('SELECT AVG(calificacion) as promedio FROM resena WHERE id_comercio = ?', [comercio_id]);
 
+    const [comercio] = await conHorarios(rows);
     res.json({
       ok: true,
-      data: { ...rows[0], resenas, promedio_calificacion: prom[0].promedio || 0 },
+      data: { ...comercio, resenas, promedio_calificacion: prom[0].promedio || 0 },
     });
   } catch (err) {
     res.status(500).json({ ok: false, msg: 'Error de conexión', error: err.message });

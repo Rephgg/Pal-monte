@@ -1,252 +1,188 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getPerfil, updatePerfil, updatePassword } from '../services/auth';
+import Miniatura from '../components/Miniatura';
+import { diaLargo, fechaCorta, kilometros, nombreCorto } from '../lib/rodadas';
+import { cambiarTema, useTema } from '../lib/tema';
+import { getPerfil, updatePassword, updatePerfil } from '../services/auth';
+import { getEventos } from '../services/eventos';
 
-export default function Perfil() {
-  const { user, setUser } = useAuth();
-  const [activeTab, setActiveTab] = useState('info');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
-  const [favoritos, setFavoritos] = useState(0);
+const TEMAS = [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']];
+const NIVELES = [['principiante', 'Principiante'], ['intermedio', 'Intermedio'], ['avanzado', 'Avanzado']];
 
-  
-  const [formInfo, setFormInfo] = useState({
-    nombre: '',
-    email: '',
-    telefono: '',
-    nivel: 'principiante'
-  });
+const centroDe = (el) => {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
+};
 
-  
-  const [formPass, setFormPass] = useState({
-    password_actual: '',
-    password_nueva: '',
-    password_confirm: ''
-  });
+function Apariencia() {
+  const { eleccion } = useTema();
+  return (
+    <fieldset className="apariencia">
+      <legend>Apariencia</legend>
+      <div>
+        {TEMAS.map(([valor, nombre]) => (
+          <label key={valor}>
+            <input type="radio" name="tema" value={valor} checked={eleccion === valor} onChange={(e) => cambiarTema(valor, centroDe(e.target.parentElement))} />
+            {nombre}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-  
-  useEffect(() => {
-    if (!user?.id) return;
-    let activo = true;
-    getPerfil(user.id)
-      .then((data) => {
-        if (!activo) return;
-        const nivel = data.nivel_ciclista || 'principiante';
-        setFormInfo({
-          nombre: data.nombre || '',
-          email: data.email || '',
-          telefono: data.telefono || '',
-          nivel
-        });
-        setFavoritos(data.favoritos?.length || 0);
-        setUser((actual) => ({ ...actual, nombre: data.nombre, telefono: data.telefono, foto: data.foto, nivel }));
-      })
-      .catch(() => {
-        if (activo) setMessage({ type: 'error', text: 'No se pudo cargar el perfil' });
-      });
-    return () => {
-      activo = false;
-    };
-  }, [user?.id, setUser]);
+/** Formulario con su propio estado de envio y aviso de resultado. */
+function Formulario({ guardar, boton, children }) {
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState(null);
 
-  const onChangeInfo = (e) => setFormInfo({ ...formInfo, [e.target.name]: e.target.value });
-  const onChangePass = (e) => setFormPass({ ...formPass, [e.target.name]: e.target.value });
-
-  const handleUpdateInfo = async (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
-    if (!user?.id) return;
-    setLoading(true);
-    setMessage({ type: '', text: '' });
+    setEnviando(true);
+    setAviso(null);
     try {
-      const { nombre, telefono, nivel } = formInfo;
-      await updatePerfil(user.id, { nombre, telefono, nivel });
-      const updated = { ...user, nombre, telefono, nivel };
-      setUser(updated);
-      localStorage.setItem('user', JSON.stringify(updated));
-      setMessage({ type: 'success', text: 'Perfil actualizado correctamente' });
+      setAviso({ bien: true, texto: await guardar() });
     } catch (err) {
-      setMessage({ type: 'error', text: err.response?.data?.msg || 'Error al actualizar' });
+      setAviso({ bien: false, texto: err.response?.data?.msg || err.message || 'No pudimos guardar. Inténtalo de nuevo.' });
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleUpdatePass = async (e) => {
-    e.preventDefault();
-    if (!user?.id) return;
-    if (formPass.password_nueva !== formPass.password_confirm) {
-      setMessage({ type: 'error', text: 'Las contraseñas no coinciden' });
-      return;
-    }
-    setLoading(true);
-    setMessage({ type: '', text: '' });
-    try {
-      await updatePassword(user.id, {
-        password_actual: formPass.password_actual,
-        password_nueva: formPass.password_nueva
-      });
-      setFormPass({ password_actual: '', password_nueva: '', password_confirm: '' });
-      setMessage({ type: 'success', text: 'Contraseña actualizada correctamente' });
-    } catch (err) {
-      setMessage({ type: 'error', text: err.response?.data?.msg || 'Error al actualizar contraseña' });
-    } finally {
-      setLoading(false);
+      setEnviando(false);
     }
   };
 
   return (
-    <div className="perfil">
-      <header className="perfil-header">
-        <div className="perfil-avatar">
-          {user?.foto && user.foto !== 'default_avatar.png' ? (
-            <img src={user.foto} alt={user.nombre} />
-          ) : (
-            user?.nombre?.charAt(0).toUpperCase() || 'U'
-          )}
-        </div>
-        <h1>Mi Perfil</h1>
-      </header>
+    <form onSubmit={enviar}>
+      {children}
+      {aviso && <p className={aviso.bien ? 'aviso-bien' : 'aviso-error'} role="status">{aviso.texto}</p>}
+      <button type="submit" className="boton" disabled={enviando}>{enviando ? 'Guardando…' : boton}</button>
+    </form>
+  );
+}
 
-      <div className="perfil-summary">
-        <div className="summary-card">
-          <span className="summary-icon">🚴</span>
-          <div>
-            <p className="summary-value">{user?.nivel || 'principiante'}</p>
-            <p className="summary-label">Nivel ciclista</p>
-          </div>
-        </div>
-        <div className="summary-card">
-          <span className="summary-icon">❤️</span>
-          <div>
-            <p className="summary-value">{favoritos}</p>
-            <p className="summary-label">Rutas favoritas</p>
-          </div>
-        </div>
+function MisDatos({ inicial, usuario, onGuardado }) {
+  const [datos, setDatos] = useState(inicial);
+  const cambiar = (e) => setDatos({ ...datos, [e.target.name]: e.target.value });
+
+  const guardar = async () => {
+    await updatePerfil(usuario, { nombre: datos.nombre, telefono: datos.telefono, nivel: datos.nivel });
+    onGuardado(datos);
+    return 'Tus datos quedaron guardados.';
+  };
+
+  return (
+    <Formulario guardar={guardar} boton="Guardar mis datos">
+      <label className="campo">Nombre<input name="nombre" autoComplete="name" required value={datos.nombre} onChange={cambiar} /></label>
+      <label className="campo">Teléfono<input name="telefono" type="tel" autoComplete="tel" value={datos.telefono} onChange={cambiar} /></label>
+      <label className="campo">
+        Nivel
+        <select name="nivel" value={datos.nivel} onChange={cambiar}>
+          {NIVELES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+        </select>
+      </label>
+      <p className="apagado">Tu correo es {datos.email}</p>
+    </Formulario>
+  );
+}
+
+const VACIA = { password_actual: '', password_nueva: '', repetida: '' };
+
+function Contrasena({ usuario }) {
+  const [datos, setDatos] = useState(VACIA);
+  const cambiar = (e) => setDatos({ ...datos, [e.target.name]: e.target.value });
+
+  const guardar = async () => {
+    if (datos.password_nueva !== datos.repetida) throw new Error('Las dos contraseñas nuevas no son iguales.');
+    await updatePassword(usuario, { password_actual: datos.password_actual, password_nueva: datos.password_nueva });
+    setDatos(VACIA);
+    return 'Tu contraseña quedó cambiada.';
+  };
+
+  const campos = [['password_actual', 'Contraseña actual', 'current-password'], ['password_nueva', 'Contraseña nueva', 'new-password'], ['repetida', 'Repite la nueva', 'new-password']];
+  return (
+    <Formulario guardar={guardar} boton="Cambiar contraseña">
+      {campos.map(([nombre, texto, tipo]) => (
+        <label key={nombre} className="campo">{texto}<input name={nombre} type="password" autoComplete={tipo} required value={datos[nombre]} onChange={cambiar} /></label>
+      ))}
+    </Formulario>
+  );
+}
+
+/** Una montana por ruta hecha, con la fecha mas reciente. */
+const montanasDe = (historial) => [...new Map([...historial].reverse().map((r) => [r.id, r])).values()].reverse();
+
+export default function Perfil() {
+  const { user, setUser, logout } = useAuth();
+  const [perfil, setPerfil] = useState(null);
+  const [fallo, setFallo] = useState(false);
+  const [porSubir, setPorSubir] = useState(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    getPerfil(user.id).then(setPerfil).catch(() => setFallo(true));
+    getEventos().then((lista) => setPorSubir(lista.filter((r) => r.inscrito && r.ruta))).catch(() => setPorSubir([]));
+  }, [user?.id]);
+
+  if (fallo) return <p className="pagina apagado">No pudimos cargar tu perfil. Revisa tu conexión e inténtalo de nuevo.</p>;
+  if (!perfil || !porSubir) return <p className="pagina apagado" role="status">Cargando…</p>;
+
+  const montanas = montanasDe(perfil.historial);
+  const siguiente = porSubir.find((r) => !montanas.some((m) => m.id === r.ruta.id));
+  const cuantas = montanas.length === 0 ? 'Aún no has subido montañas' : montanas.length === 1 ? 'una montaña' : `${montanas.length} montañas`;
+
+  const guardado = (datos) => {
+    setPerfil({ ...perfil, nombre: datos.nombre, telefono: datos.telefono, nivel_ciclista: datos.nivel });
+    const nuevo = { ...user, nombre: datos.nombre, telefono: datos.telefono, nivel: datos.nivel };
+    setUser(nuevo);
+    localStorage.setItem('user', JSON.stringify(nuevo));
+  };
+
+  return (
+    <div className="pagina perfil">
+      <div className="titulo-pagina"><h1>{perfil.nombre}</h1></div>
+      <p className="apagado">{montanas.length ? `Llevas ${kilometros(perfil.km_recorridos)} km y ${cuantas}` : cuantas}</p>
+
+      <div className="repisa">
+        {montanas.map((r) => (
+          <Link key={r.id} to={`/rutas/${r.id}`}>
+            <Miniatura ruta={r} ancho={158} alto={122} />
+            <strong>{nombreCorto(r.nombre)}</strong>
+            <span>{fechaCorta(r.fecha)}</span>
+          </Link>
+        ))}
+        {siguiente ? (
+          <Link to={`/eventos/${siguiente.id}`}>
+            <Miniatura ruta={siguiente.ruta} ancho={158} alto={122} vacia />
+            <strong>{nombreCorto(siguiente.ruta.nombre)}</strong>
+            <span>Te espera el {diaLargo(siguiente.dia).toLowerCase()}</span>
+          </Link>
+        ) : (
+          <Link to="/rutas">
+            <Miniatura ruta={null} ancho={158} alto={122} vacia />
+            <strong>{montanas.length ? 'La próxima' : 'La primera'}</strong>
+            <span>Escoge una ruta</span>
+          </Link>
+        )}
       </div>
 
-      <nav className="perfil-tabs">
-        <button
-          className={activeTab === 'info' ? 'active' : ''}
-          onClick={() => setActiveTab('info')}
-        >
-          Información personal
-        </button>
-        <button
-          className={activeTab === 'password' ? 'active' : ''}
-          onClick={() => setActiveTab('password')}
-        >
-          Cambiar contraseña
-        </button>
-      </nav>
+      <div className="menu-perfil">
+        <Link to="/rutas-realizadas">Mis salidas <span>{perfil.historial.length}</span></Link>
+        <Link to="/favoritos">Rutas favoritas <span>{perfil.favoritos.length}</span></Link>
+        <details>
+          <summary>Mis datos</summary>
+          <MisDatos
+            usuario={user.id}
+            inicial={{ nombre: perfil.nombre || '', telefono: perfil.telefono || '', email: perfil.email, nivel: perfil.nivel_ciclista || 'principiante' }}
+            onGuardado={guardado}
+          />
+        </details>
+        <details>
+          <summary>Cambiar contraseña</summary>
+          <Contrasena usuario={user.id} />
+        </details>
+      </div>
 
-      {message.text && (
-        <div className={`message ${message.type}`}>{message.text}</div>
-      )}
-
-      {activeTab === 'info' && (
-        <form onSubmit={handleUpdateInfo} className="perfil-form">
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="nombre">Nombre</label>
-              <input
-                id="nombre"
-                name="nombre"
-                type="text"
-                value={formInfo.nombre}
-                onChange={onChangeInfo}
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="email">Correo electrónico</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                value={formInfo.email}
-                readOnly
-                title="El correo no se puede cambiar desde aquí"
-              />
-            </div>
-          </div>
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="telefono">Teléfono</label>
-              <input
-                id="telefono"
-                name="telefono"
-                type="tel"
-                value={formInfo.telefono}
-                onChange={onChangeInfo}
-                disabled={loading}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="nivel">Nivel ciclista</label>
-              <select
-                id="nivel"
-                name="nivel"
-                value={formInfo.nivel}
-                onChange={onChangeInfo}
-                disabled={loading}
-              >
-                <option value="principiante">Principiante</option>
-                <option value="intermedio">Intermedio</option>
-                <option value="avanzado">Avanzado</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Guardando...' : 'Guardar cambios'}
-          </button>
-        </form>
-      )}
-
-      {activeTab === 'password' && (
-        <form onSubmit={handleUpdatePass} className="perfil-form">
-          <div className="form-group">
-            <label htmlFor="password_actual">Contraseña actual</label>
-            <input
-              id="password_actual"
-              name="password_actual"
-              type="password"
-              value={formPass.password_actual}
-              onChange={onChangePass}
-              required
-              disabled={loading}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password_nueva">Nueva contraseña</label>
-            <input
-              id="password_nueva"
-              name="password_nueva"
-              type="password"
-              value={formPass.password_nueva}
-              onChange={onChangePass}
-              required
-              minLength={6}
-              disabled={loading}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password_confirm">Confirmar nueva contraseña</label>
-            <input
-              id="password_confirm"
-              name="password_confirm"
-              type="password"
-              value={formPass.password_confirm}
-              onChange={onChangePass}
-              required
-              disabled={loading}
-            />
-          </div>
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Actualizando...' : 'Cambiar contraseña'}
-          </button>
-        </form>
-      )}
+      <Apariencia />
+      <button type="button" className="boton claro" onClick={logout}>Cerrar sesión</button>
     </div>
   );
 }
